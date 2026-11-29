@@ -41,7 +41,7 @@ python3 /path/to/outputs/NBT-Launcher/build.py
 
 - 连接 iPhone USB 数据线，双击桌面“NBT CarPlay 启动器”。接收服务先开启，QNX 继续初始化。
 - 网页由“打开 NBT 网页”和“打开 CarPlay 状态页”两个按钮手动打开。
-- “重新连接 CarPlay”重启接收端并保留虚拟机；“全部停止”同时关闭监护和所有项目服务。
+- “重新连接 CarPlay”重启接收端并保留虚拟机；“全部停止”先关闭自动恢复，再关闭模拟服务、残留宿主进程及本工作区专用 Linux 编译虚拟机；编译机正常关机，不强杀。
 - “开启”还会检查新鲜的 QNX 状态；若启动已超过 60 秒 QNX 时间且确认 HMI 线程为 0，会重启本地 VM 恢复。正在正常初始化或状态过旧时，不据此重启。
 - 关闭控制台窗口会保留后台服务。
 - 不要同时启动独立 MacPlay 接收端和本项目接收端。
@@ -111,3 +111,16 @@ python3 /path/to/outputs/MacPlay-NBT/tools/verify_stability.py --seconds 300 --g
 该检查不重启服务、不打开网页；每 15 秒发送一组成对旋钮动作。它同时要求至少 300 秒电脑时间和 240 秒 QNX 时间，跨过此前 HMI 心跳故障窗口。报告保存在本地 `MacPlay-NBT/logs/startup-stability-soak.json`，包含新鲜度延迟计数、HMI／会话是否保留和原厂看门狗的新增超时数。连续 30 秒没有新鲜 HMI 状态会失败，较短延迟单独记录；这与逐样本要求低于 5 秒的严格检查不同。
 
 回退时先点“全部停止”，从工作区 `.id4-backups/` 恢复被覆盖的源码，使用你保留的原启动镜像及原渲染器。这里的性能与调度调整仅用于模拟器，不要直接复制到真实车机。真实 NBT 重启按上游 ZGW 流程操作，不运行 `/sbin/shutdown`。
+
+## 停止验收
+
+桌面停止流程不再只依赖最后一份 PID 文件：按当前用户和工作区的精确可执行文件／脚本路径发现历史实例，并捕获接收端子进程；普通停止无效时只对已重新核对归属的宿主工作进程升级结束信号。QNX 模拟 VM 仍走 QMP，独立 Debian 编译 VM 走自己的正常关机工具，不使用宿主进程清理逻辑强杀 VM。系统蓝牙和配对记录不变。启动器仅在进程清单为空后显示“服务已停止”。
+
+可复测（会开启并停止模拟器，最终保持停止）：
+
+```sh
+python3 /path/to/outputs/NBT-Launcher/verify_stop.py
+python3 runtime/NBT-Original/tools/test_project_processes.py -v
+```
+
+首次两轮短启动后立即停止，随后重复停止并观察 12 秒；检查端口 2223、2225、8876、8877、8878、17000、27871、27872 无监听，且模拟器共享 RAM 已释放。报告保存在本地 `NBT-Launcher/stop-verification.json`。编译环境需在下次实际编译时单独开启，不随 CarPlay 启动。

@@ -170,7 +170,7 @@ def start(supervise=True):
         time.sleep(.2)
     raise RuntimeError('MacPlay NBT input service is not ready')
 @serialized
-def stop():
+def stop(hide_video=True):
     write_intent(False)
     supervisor=supervisor_running()
     if supervisor and supervisor!=os.getpid():os.kill(supervisor,signal.SIGTERM)
@@ -189,7 +189,8 @@ def stop():
             if not running():break
             time.sleep(.1)
         if running():raise RuntimeError('MacPlay NBT engine is still stopping')
-    with contextlib.suppress(Exception):nbt_guest.run('/boot/native/native_video_ctl hide',timeout=6)
+    if hide_video and nbt_vm.owned_qemu():
+        with contextlib.suppress(Exception):nbt_guest.run('/boot/native/native_video_ctl hide',timeout=6)
     return status()
 if __name__=='__main__':
     os.umask(0o077);p=argparse.ArgumentParser();p.add_argument('action',choices=['start','stop','status','mode','wireless-check']);p.add_argument('mode',nargs='?',choices=['usb','wireless']);a=p.parse_args()

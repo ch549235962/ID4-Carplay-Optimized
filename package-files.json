@@ -16,7 +16,8 @@
     "Launcher.m",
     "Icon.m",
     "build.py",
-    "controller.py"
+    "controller.py",
+    "verify_stop.py"
   ],
   "CarPlay-QNX-Native": [
     "src/native_decoder.c",
@@ -36,6 +37,8 @@
   ],
   "NBT-Original": [
     "tools/nbt_vm.py",
+    "tools/project_processes.py",
+    "tools/test_project_processes.py",
     "tools/test_vm_lifecycle.py",
     "tools/video_profile.py",
     "tools/resources.py",

@@ -19,6 +19,7 @@ except ImportError:
     def legacy_unavailable():raise RuntimeError('旧版 PlayPort 接收端未安装，请使用 MacPlay 模式。')
     wireless=SimpleNamespace(running=lambda:None,stop=lambda:None,start=legacy_unavailable,url=legacy_unavailable)
 import macplay_nbt
+import project_processes
 
 def macplay_backend():
     try:return json.loads((ROOT/'backend.json').read_text()).get('backend') in ['macplay-usb','macplay-wireless']
@@ -71,6 +72,13 @@ def status():
         'vm_running', 'viewer_running', 'renderer_running', 'receiver_ready',
         'video_bridge_running', 'controls_running', 'native_hid_ready', 'metrics_running']) and result['hmi_running'] is not False
     result['backend']=('MacPlay '+macplay_nbt.selected_mode()+' -> QNX') if macplay_backend() else 'PlayPort wireless -> QNX'
+    workers=project_processes.inventory()
+    result['project_processes']=project_processes.public(workers)
+    result['stop_complete']=not workers
+    result['build_vm_running']=any(row['kind']=='build-vm' for row in workers)
+    for key,kind in [('renderer_running','renderer'),('viewer_running','viewer'),('metrics_running','metrics'),('supervisor_running','supervisor')]:
+        result[key]=result[key] or any(row['kind']==kind for row in workers)
+    result['vm_running']=result['vm_running'] or any(row['kind']=='qemu' for row in workers)
     return result
 
 def auxiliaries():
@@ -168,22 +176,43 @@ def start():
 def stop():
     # Continue cleanup if one component fails; never touch system Bluetooth.
     failures = []
+    captured=project_processes.inventory()
+    # Disable retry before stopping either backend, even if its PID file is lost.
+    macplay_nbt.write_intent(False)
     for message, function in [
-        ('正在停止视频通道…', macplay_nbt.stop if macplay_backend() else stop_video),
+        ('正在停止视频通道…', lambda: macplay_nbt.stop(hide_video=False)),
+        ('正在停止旧视频通道…', stop_video),
         ('正在停止 CarPlay 接收服务…', lambda: quiet(wireless.stop)),
-        ('正在关闭 NBT 虚拟机…', lambda: quiet(nbt_vm.stop))]:
+        ('正在关闭 NBT 虚拟机…', lambda: quiet(nbt_vm.stop)),
+        ('正在关闭专用编译虚拟机…', stop_build_vm)]:
         emit(message=message)
         try:
             function()
         except (Exception, SystemExit) as exc:
             failures.append(str(exc))
+    project_processes.stop_remaining(captured)
     state = status()
-    if any(state[k] for k in ['vm_running', 'viewer_running', 'renderer_running',
-                              'receiver_running', 'video_bridge_running', 'controls_running', 'metrics_running']):
+    remaining=not state['stop_complete'] or any(state[k] for k in ['vm_running', 'viewer_running', 'renderer_running',
+                              'receiver_running', 'video_bridge_running', 'controls_running', 'metrics_running'])
+    if remaining:
         failures.append('仍有项目服务运行')
-    if failures:
+    if remaining:
         raise RuntimeError('；'.join(failures))
+    if failures:emit(message='常规停止后已完成残留进程清理。')
     return state
+
+def stop_build_vm():
+    if not any(row['kind']=='build-vm' for row in project_processes.inventory()):return
+    # This is the separate Debian compiler, never the QNX head-unit guest.
+    command=BASE/'NBT-Dev-Cross/tools/linux_vm.py'
+    if not command.is_file():raise RuntimeError('缺少编译虚拟机的正常关机工具。')
+    reply=subprocess.run(['/opt/homebrew/bin/python3.13',str(command),'stop'],
+                         capture_output=True,text=True,timeout=30)
+    if reply.returncode:raise RuntimeError('编译虚拟机未确认正常关机。')
+    deadline=time.monotonic()+5
+    while any(row['kind']=='build-vm' for row in project_processes.inventory()):
+        if time.monotonic()>=deadline:raise RuntimeError('编译虚拟机仍在关闭，请稍后重试停止。')
+        time.sleep(.1)
 
 def open_pages(target='both'):
     if target not in ['nbt','carplay','both']:raise RuntimeError('无效网页目标')

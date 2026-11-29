@@ -49,7 +49,7 @@
     NSButton *logs=[NSButton buttonWithTitle:@"查看日志" target:self action:@selector(logs:)];
     logs.frame=NSMakeRect(296,235,238,40); logs.bezelStyle=NSBezelStyleRounded;
     [self.window.contentView addSubview:logs];
-    NSTextField *hint=[self label:@"网页仅在点击按钮时打开；关闭控制台会保留后台服务。" y:30 size:11];
+    NSTextField *hint=[self label:@"全部停止包含编译机；关闭控制台会保留后台服务。" y:30 size:11];
     hint.frame=NSMakeRect(30,30,500,20); hint.textColor=NSColor.secondaryLabelColor;
     [self.window makeKeyAndOrderFront:nil]; [NSApp activateIgnoringOtherApps:YES];
     [NSTimer scheduledTimerWithTimeInterval:5 target:self selector:@selector(poll:) userInfo:nil repeats:YES];
@@ -59,13 +59,14 @@
 - (void)render:(NSDictionary *)state {
     BOOL all=[state[@"services_running"] boolValue], phone=[state[@"phone_connected"] boolValue];
     BOOL vm=[state[@"vm_running"] boolValue], receiver=[state[@"receiver_running"] boolValue];
+    BOOL stopped=state[@"stop_complete"]?[state[@"stop_complete"] boolValue]:(!vm&&!receiver);
     self.headline.stringValue=all?(phone?@"服务已开启 · CarPlay 已连接":@"服务已开启 · 等待 iPhone 连接"):
-        ((!vm&&!receiver)?@"服务已停止":@"部分服务正在运行 · 可点击开启补齐");
+        (stopped?@"服务已停止":@"部分服务正在运行 · 可点击停止清理");
     if(vm&&receiver&&![state[@"controller_ready"] boolValue])self.headline.stringValue=@"QNX 正在启动 · 手机接收服务已开启";
     self.detail.stringValue=[NSString stringWithFormat:@"NBT 虚拟机：%@    CarPlay：%@\n视频通道：%@    旋钮控制：%@",
         vm?@"运行中":@"停止",receiver?@"运行中":@"停止",
         [state[@"video_bridge_running"] boolValue]?@"运行中":@"停止",
-        [state[@"controls_ready"] boolValue]?@"就绪":@"等待"];
+        [state[@"controls_ready"] boolValue]?@"就绪":(stopped?@"停止":@"等待")];
 }
 - (void)run:(NSArray<NSString *> *)arguments polling:(BOOL)polling {
     if (polling) { if(self.busy||self.polling)return; self.polling=YES; }
