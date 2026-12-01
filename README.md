@@ -41,6 +41,8 @@ flowchart LR
 
 ## 部署
 
+2026-12-01 已同步上游源码并接入模拟器的 64 位时钟修复；已验证依赖版本见 [upstreams.json](upstreams.json)。JayJay 最新 `v2026.11.28` 的 27 个车机载荷文件与当前固定的 `v2026.11.26` 完全一致，因此桌面实车安装器及其固定包保持原样。新版官方安装器的重启按钮和版本／时钟日志不等于本项目安装器已增加同样按钮。
+
 本仓库提供优化源码与部署脚本。运行需要已有的本地 NBT/QNX 开发环境、你有权使用的固件和 QNX SDK，以及 [MacPlay 1.2.4](https://github.com/Roylyl/MacPlay/releases/tag/V1.2.4)。完整步骤、现有目录要求和重建顺序见 [部署说明](docs/DEPLOYMENT.md)。
 
 ```sh

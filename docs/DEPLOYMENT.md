@@ -92,6 +92,10 @@ python3 /path/to/outputs/CarPlay-QNX-Native/tools/verify_frame_rate.py --seconds
 
 ## 验证与回退
 
+2026-12-01 起，生成本地启动镜像要求外部 BMW-NBT-Emulator 包含 `4488cdad` 的 64 位 TSC／qtime 修复，已验证完整提交为 `ef67edeebf795da836fc60cde1919c0ed1686bbb`。先更新该本地依赖，再执行原有原生 profile 准备步骤；旧 loader 会在写出启动镜像前被拒绝。固件启动指令的精确校验由上游 loader 完成，本项目在 profile 元数据中记录 loader SHA-256 和修复来源。仍保持既有 512 MiB／1 核／30 FPS 请求及固定 icount 模式。
+
+上游新增的 Pillow／Tk 取帧优化属于它的桌面窗口路径，本项目网页显示路径不直接使用它，也不因此安装 Pillow 到日常运行环境。Unicorn 仅用于独立测试虚拟环境，不是运行依赖。版本核对记录见根目录 `upstreams.json`。
+
 ```sh
 node --test runtime/MacPlay-NBT/tools/avc.test.cjs runtime/MacPlay-NBT/tools/bridge_recovery.test.cjs
 python3 runtime/NBT-Original/tools/test_vm_lifecycle.py

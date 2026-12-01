@@ -1,0 +1,35 @@
+{
+  "checked_on": "2026-12-01",
+  "jayjay": {
+    "repository": "JayJay3071/nbt-android-auto",
+    "source_commit": "6c06f9e320107a43d0cafb19fa23b89ce36d6959",
+    "latest_release": "v2026.11.28",
+    "latest_archive_sha256": "a44a39c486a8a833d8889adbc2ea5556b29883738198966b5c6b8e425e594f6f",
+    "installer_pinned_payload_release": "v2026.11.26",
+    "latest_payload_file_count": 27,
+    "latest_payload_files_identical_to_pinned": true,
+    "latest_changes": "upstream installer restart action and version/clock diagnostics"
+  },
+  "emulator": {
+    "repository": "DAviS0d/BMW-NBT-Emulator",
+    "source_commit": "ef67edeebf795da836fc60cde1919c0ed1686bbb",
+    "clock_fix_commit": "4488cdadcd07dbc816db9b8a3f8d0baa49ccabce",
+    "local_boot_adapter": "upstream-64bit-TSC-qtime",
+    "tk_viewer_optimization_used_by_web_viewer": false,
+    "clock_loader_sha256": "bcc4f4632d5e38059d6123be23cd029d2845e7f2c0a1a75489b9828fed5c4999"
+  },
+  "macplay": {
+    "repository": "Roylyl/MacPlay",
+    "latest_release": "V1.2.4",
+    "installed_version": "1.2.4",
+    "installed_build": "41"
+  },
+  "local_configuration": {
+    "ram_mib": 512,
+    "vcpus": 1,
+    "target_fps": 30,
+    "clock_mode": "icount"
+  },
+  "desktop_vehicle_installer_rebuilt": false,
+  "independent_gauge_project_modified": false
+}
