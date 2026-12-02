@@ -142,18 +142,32 @@ done; }; walk '''+quote(root)
     def acquire(self,token):
         if not re.fullmatch('[0-9a-f]{32}',token):raise InstallError('事务标识无效。')
         self.mkdir(CONTROL)
-        code,_,_=self.run('mkdir '+quote(CONTROL+'/lock')+' && printf %s '+quote(token)+' > '+quote(CONTROL+'/lock/owner'),check=False)
+        # Real NBT images may have neither printf nor rmdir. echo is a shell builtin;
+        # readers accept its final newline as well as the legacy no-newline format.
+        code,_,_=self.run('mkdir '+quote(CONTROL+'/lock')+' && echo '+quote(token)+' > '+quote(CONTROL+'/lock/owner'),check=False)
         if code:raise InstallError('检测到另一项安装或上次未完成的操作。请勿重复安装，使用“检查/恢复上次操作”。')
+        if self.read(CONTROL+'/lock/owner',1024).decode().strip()!=token:
+            raise InstallError('安装锁回读失败，未开始传输或激活插件。请保留现场。')
     def release(self,token):
-        if self.exists(CONTROL+'/lock/owner') and self.read(CONTROL+'/lock/owner').decode()==token:
-            self.run('rm -f '+quote(CONTROL+'/lock/owner')+'; rmdir '+quote(CONTROL+'/lock'),check=False)
+        if not re.fullmatch('[0-9a-f]{32}',token):raise InstallError('事务标识无效。')
+        lock=CONTROL+'/lock'
+        if self.exists(lock+'/owner') and self.read(lock+'/owner').decode().strip()==token:
+            # Preserve the small lock directory instead of requiring rmdir or
+            # recursively deleting anything. The transfer guard excludes recovery.
+            archive=CONTROL+'/released-lock-'+uuid.uuid4().hex
+            guard=CONTROL+'/released-guard-'+uuid.uuid4().hex
+            command='mkdir '+quote(lock+'/transfer')+' && if test "$(cat '+quote(lock+'/owner')+')" = '+quote(token)+'; then '
+            command+='mv '+quote(lock)+' '+quote(archive)+'; else mv '+quote(lock+'/transfer')+' '+quote(guard)+'; fi'
+            code,_,_=self.run(command,check=False)
+            if code:raise InstallError('插件操作已结束，但安装锁未能归档。请保留日志并检查，勿重复安装。')
     def handover(self,previous,token):
         if not all(re.fullmatch('[0-9a-f]{32}',value) for value in (previous,token)):raise InstallError('恢复事务标识无效。')
         lock=CONTROL+'/lock'
         # Keep a continuously held lock while recovery takes ownership.
-        command='set -e\nmkdir '+quote(lock+'/transfer')+'\ntrap '+quote('rmdir '+quote(lock+'/transfer'))+' 0\n'
+        archive=CONTROL+'/released-guard-'+uuid.uuid4().hex
+        command='set -e\nmkdir '+quote(lock+'/transfer')+'\ntrap '+quote('mv '+quote(lock+'/transfer')+' '+quote(archive))+' 0\n'
         command+='test "$(cat '+quote(lock+'/owner')+')" = '+quote(previous)+'\n'
-        command+='printf %s '+quote(token)+' > '+quote(lock+'/owner.next')+'\nmv '+quote(lock+'/owner.next')+' '+quote(lock+'/owner')
+        command+='echo '+quote(token)+' > '+quote(lock+'/owner.next')+'\nmv '+quote(lock+'/owner.next')+' '+quote(lock+'/owner')
         self.run(command)
     def exec_script(self,path):
         if not path.startswith(CONTROL+'/') or not writable(path):raise InstallError('事务脚本路径无效。')

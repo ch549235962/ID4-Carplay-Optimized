@@ -13,7 +13,7 @@ from tkinter import ttk, messagebox, filedialog
 from .engine import Installer
 from .payload import data_directory, load_lock, InstallError
 
-VERSION = '0.2.1'
+VERSION = '0.2.3'
 
 
 class App:

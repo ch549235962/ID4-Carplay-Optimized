@@ -25,12 +25,15 @@ class Sandbox(Remote):
     def __init__(self, folder, fail_move=0, fail_stage=False, corrupt=False, disconnect=False):
         self.folder=folder;self.host='169.254.199.99';self.fingerprint='SHA256:TEST-HEADUNIT'
         self.fail_move=fail_move;self.fail_stage=fail_stage;self.corrupt=corrupt;self.disconnect=disconnect;self.online=True
+        self.missing_lock_commands=False
         self.path(RW).mkdir(parents=True,exist_ok=True)
     def path(self,path):return self.folder/path.removeprefix('/')
     def run(self,command,data=b'',timeout=60,max_output=16*1024*1024,check=True):
         if not self.online:raise InstallError('test disconnect')
         is_walk=command.startswith('walk()')
         command=command.replace(RW,self.path(RW).as_posix())
+        if self.missing_lock_commands:
+            command='printf() { return 127; }; rmdir() { return 127; }; wc() { return 127; }; '+command
         result=subprocess.run([SHELL,'-c',command],input=data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout)
         if check and result.returncode:raise InstallError(result.stderr.decode(errors='replace'))
         if len(result.stdout)+len(result.stderr)>max_output:raise InstallError('output limit')
@@ -163,13 +166,69 @@ class InstallationTests(unittest.TestCase):
         self.old();self.car.disconnect=True
         with self.assertRaises(InstallError):self.install()
         self.car.online=True;self.car.disconnect=False
-        token=self.car.read(CONTROL+'/lock/owner').decode()
+        token=self.car.read(CONTROL+'/lock/owner').decode().strip()
         # A shell's own PID also works under Windows Git Bash's PID namespace.
         pid=self.car.run('echo $$')[1].strip()
         self.car.put(pid,CONTROL+'/'+token+'/pid')
         original_run=self.car.run
         self.car.run=lambda command,**kwargs:(0,b'',b'') if command.startswith('kill -0 ') else original_run(command,**kwargs)
         with self.assertRaisesRegex(InstallError,'仍在运行'):self.install(restore=True)
+
+    def test_minimal_qnx_install_restore_without_printf_rmdir_or_wc(self):
+        self.car.missing_lock_commands=True
+        self.old();self.install();self.install(restore=True);self.assert_old()
+        self.assertFalse(self.car.exists(CONTROL+'/lock'))
+        self.assertEqual(len(list(self.car.path(CONTROL).glob('released-lock-*'))),2)
+
+    def test_minimal_qnx_interrupted_install_handover_and_restore(self):
+        self.car.missing_lock_commands=True
+        self.old();self.car.disconnect=True
+        with self.assertRaisesRegex(InstallError,'不能确认车机状态'):self.install()
+        self.car.online=True;self.car.disconnect=False
+        self.install(restore=True);self.assert_old()
+        self.assertFalse(self.car.exists(CONTROL+'/lock'))
+        self.assertTrue(list(self.car.path(CONTROL).glob('released-guard-*')))
+
+    def test_legacy_owner_without_newline_can_handover(self):
+        previous=uuid.uuid4().hex;token=uuid.uuid4().hex
+        self.car.mkdir(CONTROL+'/lock')
+        self.car.put(previous.encode(),CONTROL+'/lock/owner')
+        self.car.missing_lock_commands=True
+        self.car.handover(previous,token)
+        self.assertEqual(self.car.read(CONTROL+'/lock/owner').strip(),token.encode())
+        self.car.release(token)
+        self.assertFalse(self.car.exists(CONTROL+'/lock'))
+
+    def test_empty_lock_kept_and_recovery_reports_specific_cause(self):
+        self.old();self.install()
+        self.car.mkdir(CONTROL+'/lock');self.car.put(b'',CONTROL+'/lock/owner')
+        with self.assertRaisesRegex(InstallError,'空安装锁'):self.install(restore=True)
+        self.assertEqual(self.car.read(CONTROL+'/lock/owner'),b'')
+        self.assertEqual(self.car.read(RT+'/nbt_carplay'),b'official-car-binary')
+
+    def test_foreign_owner_cannot_release_or_handover_lock(self):
+        previous=uuid.uuid4().hex;wrong=uuid.uuid4().hex
+        self.car.acquire(previous);self.car.release(wrong)
+        with self.assertRaises(InstallError):self.car.handover(wrong,uuid.uuid4().hex)
+        self.assertEqual(self.car.read(CONTROL+'/lock/owner').strip(),previous.encode())
+        self.assertFalse(self.car.exists(CONTROL+'/lock/transfer'))
+        self.car.release(previous);self.assertFalse(self.car.exists(CONTROL+'/lock'))
+
+    def test_transfer_guard_blocks_release(self):
+        token=uuid.uuid4().hex;self.car.acquire(token)
+        self.car.mkdir(CONTROL+'/lock/transfer')
+        with self.assertRaisesRegex(InstallError,'安装锁未能归档'):self.car.release(token)
+        self.assertEqual(self.car.read(CONTROL+'/lock/owner').strip(),token.encode())
+
+    def test_lock_readback_failure_prevents_staging_or_activation(self):
+        self.old();original_read=self.car.read
+        def bad_owner(path,*args,**kwargs):
+            return b'' if path==CONTROL+'/lock/owner' else original_read(path,*args,**kwargs)
+        self.car.read=bad_owner
+        with self.assertRaisesRegex(InstallError,'安装锁回读失败'):self.install()
+        self.assert_old()
+        self.assertFalse(list(self.car.path(CONTROL).glob('*/new-r')))
+        self.assertFalse(list(self.car.path(CONTROL).glob('*/activate.sh')))
 
 
 class PayloadTests(unittest.TestCase):

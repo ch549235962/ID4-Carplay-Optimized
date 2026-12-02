@@ -207,7 +207,9 @@ class Installer:
         remote.put(json.dumps(state, ensure_ascii=False).encode(), tx+'/state.json')
 
     def pending_snapshot(self, remote, identity):
-        token = remote.read(CONTROL+'/lock/owner', 1024).decode()
+        token = remote.read(CONTROL+'/lock/owner', 1024).decode().strip()
+        if not token:
+            raise InstallError('检测到空安装锁：旧版安装器在缺少 printf 的 NBT 上可能遗留此锁。未自动删除或恢复插件；请核对原事务和本地备份后归档空锁，勿重复刷写。')
         if not re.fullmatch('[0-9a-f]{32}', token): raise InstallError('上次安装锁格式异常，请保留现状并导出日志。')
         tx = CONTROL+'/'+token
         state = json.loads(remote.read(tx+'/state.json', 32768))

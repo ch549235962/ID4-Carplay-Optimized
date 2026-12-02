@@ -6,7 +6,7 @@ macOS 和 Windows 中文桌面程序，用 ENET / SSH 给**原始 HU_NBT（QNX 6
 
 ## 下载与使用
 
-当前源码为 0.2.1，固定上游预发布版 v2026.11.26。Windows 最新构建见 [GitHub Actions](https://github.com/ch549235962/ID4-Carplay-Optimized/actions/workflows/build-vehicle-installer.yml)。旧版 0.2.0 仍可在 [v0.2.0 发布页](https://github.com/ch549235962/ID4-Carplay-Optimized/releases/tag/v0.2.0) 下载：
+当前源码为 0.2.3，固定上游预发布版 v2026.11.26。安装包见 [v0.2.3 发布页](https://github.com/ch549235962/ID4-Carplay-Optimized/releases/tag/v0.2.3)，构建记录见 [GitHub Actions](https://github.com/ch549235962/ID4-Carplay-Optimized/actions/workflows/build-vehicle-installer.yml)。0.2.3 修复真实 NBT 缺少 `printf` / `rmdir` 时安装锁创建、释放和恢复接管的兼容问题，不需要车机安装这些命令：
 
 | 电脑 | 文件 |
 |---|---|
@@ -60,6 +60,8 @@ macOS 和 Windows 中文桌面程序，用 ENET / SSH 给**原始 HU_NBT（QNX 6
 普通传输失败不会替换原有插件。激活过程中的命令失败会尝试还原旧目录；连接中断、断电或回滚失败时无法保证自动恢复，程序会保留安装锁和本地备份并明确提示状态未知。
 
 保持车辆供电，恢复 ENET / SSH 后，在**原安装电脑**打开高级选项，点“恢复上次安装前备份”。程序校验车机 SSH 身份和备份哈希，确认远端激活脚本未在运行，再暂存并恢复相应备份。恢复操作本身也会先备份当前状态。没有对应备份或身份不匹配时不会自动恢复。
+
+如果旧版提示“上次安装锁格式异常”，且远端 `lock/owner` 为零字节，可能是旧版调用不存在的 `printf` 留下空锁。0.2.3 会明确报告空锁，仍不会自动删除。应先核对原事务 `state.json`、本机备份及暂存／激活痕迹；只有确认操作停在获取锁之前、没有其他安装器运行后，才能将空锁改名归档再用新版安装。不得仅凭空文件就删除整个事务目录或插件目录。新版正常释放锁也使用改名归档，保留 `released-lock-*` / `released-guard-*` 小目录，不依赖 `rmdir`。
 
 备份仅覆盖上述插件目录的普通文件及权限，不是车机完整磁盘镜像，也不保留空目录。首次安装前没有插件时，恢复会把本次安装的两个目录移到事务目录。安装与恢复后的旧文件仍保留在车机事务目录中，不自动清理其他事务；空间不足时停止，需人工导出和核对旧事务后再整理。
 
