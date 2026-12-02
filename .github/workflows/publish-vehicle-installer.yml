@@ -1,0 +1,52 @@
+name: Publish verified Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful Build vehicle installer run ID
+        required: true
+        type: string
+      release_tag:
+        description: Existing draft release tag matching the source commit
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_RUN: ${{ inputs.source_run }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - name: Verify source, download, check digest and attach to draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh run view "$SOURCE_RUN" --json conclusion,workflowName,headSha > run.json
+          gh release view "$RELEASE_TAG" --json isDraft,targetCommitish > release.json
+          python3 - <<'PY'
+          import json
+          run=json.load(open('run.json'));release=json.load(open('release.json'))
+          assert run['conclusion']=='success'
+          assert run['workflowName']=='Build vehicle installer'
+          assert release['isDraft']
+          assert run['headSha']==release['targetCommitish']
+          PY
+          gh run download "$SOURCE_RUN" --name ID4-CarPlay-Windows-x64 --dir package
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          p=Path('package');report=json.loads((p/'windows-selftest.json').read_text())
+          assert report['ok'] and not report['network_used']
+          assert report['app_version']==os.environ['RELEASE_TAG'][1:]
+          digest=(p/'windows-SHA256SUMS.txt').read_text(encoding='utf-8-sig').split()[0]
+          assert hashlib.sha256((p/'ID4-CarPlay-Installer.exe').read_bytes()).hexdigest()==digest
+          PY
+          gh release upload "$RELEASE_TAG" package/ID4-CarPlay-Installer.exe package/windows-selftest.json package/windows-SHA256SUMS.txt
