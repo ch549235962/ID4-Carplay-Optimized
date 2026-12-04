@@ -1,5 +1,9 @@
 # ID4-Carplay优化版
 
+**新增：[NBT 菜单就绪测试工具（Windows / Mac）](tools/nbt-ready-test/README.md)**。用于排查官方插件文件已安装但菜单不显示的问题，提供版本核对、一次性就绪事件补发实验及日志 ZIP 导出。[下载实验版](https://github.com/ch549235962/ID4-Carplay-Optimized/releases/tag/ready-test-v0.1.0)。补发仅在同版本 QNX 虚拟机验证，实车效果和故障恢复尚未验证。
+
+2026-12-04 再次核对：JayJay3071 主分支仍为 `6c06f9e`，最新发布仍是 `v2026.11.28`，与上次检查一致。[检查记录](docs/UPSTREAM-CHECK-2026-12-04.json)。本次增加独立测试工具，原有实车安装器仍为 v0.2.3。
+
 **新增：[macOS / Windows 实车安装器](vehicle_installer/README.md)**。用 ENET / SSH 安装 JayJay 官方原始 NBT CarPlay 插件，包含安装前备份、校验和恢复。当前为实验版，尚未完成实车安装验证；需提前开通 SSH 并持有 root 密码。下载见 [v0.2.3 发布页](https://github.com/ch549235962/ID4-Carplay-Optimized/releases/tag/v0.2.3)。0.2.3 修复真实 NBT 缺少 `printf` / `rmdir` 导致的安装锁问题。以下内容介绍原有本地模拟环境优化。
 
 面向 **原始 BMW HU_NBT / QNX 6.5 x86 本地模拟环境**的 CarPlay 显示、启动和恢复优化。项目名称中的 ID4 对应老款 NBT 的分类；当前验证固件为 `HU_NBT 003_009_004`，不适用于 NBT Evo ID5/ID6。

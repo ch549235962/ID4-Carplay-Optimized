@@ -1,0 +1,13 @@
+Windows 程序使用以下开源组件及自包含运行环境：
+SSH.NET 2026.0.1（MIT）：https://github.com/sshnet/SSH.NET
+Bouncy Castle .NET 2.7.0（MIT）：https://github.com/bcgit/bc-csharp
+Microsoft .NET / Windows Desktop Runtime 10.0.15：https://github.com/dotnet
+随包 licenses 目录提供对应许可与通知。
+
+QNX 工具为本项目编写的程序，只动态调用车机已有的系统库；不随包分发 QNX SDK 或系统库。
+原生事件结构与地址针对本次已校验的 HmiMain3D 进行本地分析，并由同版本虚拟机验证。
+QNX /proc 调试接口参考：
+https://www.qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_prog/process.html
+
+JayJay3071 官方插件仅用于匹配版本与本地验证，本包不包含其插件或 BMW 固件。
+项目：https://github.com/JayJay3071/nbt-android-auto

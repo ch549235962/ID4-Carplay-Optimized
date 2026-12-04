@@ -1,0 +1,14 @@
+{
+  "checked_on": "2026-12-04",
+  "repository": "https://github.com/JayJay3071/nbt-android-auto",
+  "branch": "main",
+  "source_commit": "6c06f9e320107a43d0cafb19fa23b89ce36d6959",
+  "source_changed_since_previous_check": false,
+  "latest_release": "v2026.11.28",
+  "latest_release_url": "https://github.com/JayJay3071/nbt-android-auto/releases/tag/v2026.11.28",
+  "latest_release_is_prerelease": true,
+  "latest_archive_sha256": "a44a39c486a8a833d8889adbc2ea5556b29883738198966b5c6b8e425e594f6f",
+  "archive_local_digest_matches_github": true,
+  "firmware_or_vehicle_updated": false,
+  "action": "Publish the independently developed NBT Ready Test companion tools; retain the existing vehicle installer release."
+}

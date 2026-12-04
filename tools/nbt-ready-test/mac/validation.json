@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "version": "0.1.0",
+  "platform": "macOS Apple Silicon / arm64",
+  "date": "2026-12-04",
+  "native_window_startup": {
+    "screenshots_used": false,
+    "log_folder_created": true,
+    "native_window_created": true,
+    "backend_ready": true,
+    "post_locked_before_check": true,
+    "password_empty_at_startup": true,
+    "window_visible": true
+  },
+  "control_and_logs": {
+    "backend_started": true,
+    "inventory_rpc": true,
+    "external_host_rejected": true,
+    "export_zip_valid": true,
+    "password_excluded": true,
+    "clean_exit": true,
+    "private_log_folder": true
+  },
+  "mac_bound_interface_ssh_and_post_on_qnx_vm": true,
+  "menu_after_post": [
+    "多媒体",
+    "CD/DVD",
+    "音乐收藏",
+    "外部设备",
+    "Android Auto / CarPlay",
+    "音色",
+    "正在检查…"
+  ],
+  "original_hmi_context_restored": true,
+  "signature": "ad-hoc verified; not Apple notarized",
+  "physical_vehicle_post_verified": false,
+  "physical_gateway_failure_recovery_verified": false,
+  "phone_carplay_session_verified": false,
+  "screenshots_used": false,
+  "test_vms_stopped": true
+}

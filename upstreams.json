@@ -8,7 +8,8 @@
     "installer_pinned_payload_release": "v2026.11.26",
     "latest_payload_file_count": 27,
     "latest_payload_files_identical_to_pinned": true,
-    "latest_changes": "upstream installer restart action and version/clock diagnostics"
+    "latest_changes": "upstream installer restart action and version/clock diagnostics",
+    "checked_on": "2026-12-04"
   },
   "emulator": {
     "repository": "DAviS0d/BMW-NBT-Emulator",

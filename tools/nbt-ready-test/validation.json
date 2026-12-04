@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "version": "0.1.0",
+  "date": "2026-12-04",
+  "supported_hmi_sha256": "554b67d4d6317cfb1715d544874fae8ddd2c975be503c9e2514e2dc2f3a0d693",
+  "verified": {
+    "native_one_shot_post": true,
+    "module_load_does_not_auto_post": true,
+    "duplicate_arm_ignored": true,
+    "debug_context_restored": true,
+    "menu_visible_after_post": true,
+    "shared_windows_ssh_engine_on_qnx": true,
+    "diagnostic_zip_valid": true,
+    "credential_redaction_tests": true,
+    "wrong_hmi_refused_before_write": true,
+    "recovery_branch_tests": true
+  },
+  "post_menu_text": [
+    "多媒体",
+    "CD/DVD",
+    "音乐收藏",
+    "外部设备",
+    "Android Auto / CarPlay",
+    "音色",
+    "正在检查…"
+  ],
+  "not_verified": [
+    "Physical-vehicle event injection",
+    "Windows GUI execution on a Windows machine",
+    "Actual-vehicle ZGW recovery after a debugger failure",
+    "USB or wireless CarPlay session after injection"
+  ],
+  "payload_files": [
+    {
+      "file": "ready_agent",
+      "size": 12152,
+      "sha256": "dd387b0a1d458d6ab7a90d46693fdeb6da2eb5f1cd8a6502e2d698ab566a76ac",
+      "source_sha256": "4c169659a7b67ae9b17e16c4fb17fa0d8da796d0a27ff5bd159b08fc532a6867"
+    },
+    {
+      "file": "libnbt_ready_once.so",
+      "size": 7444,
+      "sha256": "65eaf2bfb3180f39787ddfc13b4f2da5e3797e06846f7dd9b7f541339db8fb8b",
+      "source_sha256": "b0a049a8ea520c9cdc04e4d30d43d940750090301ecebc883c7f11bacb3dc263"
+    }
+  ],
+  "physical_vehicle_accessed": false,
+  "screenshots_used": false,
+  "experimental_vm_processes_stopped": true
+}

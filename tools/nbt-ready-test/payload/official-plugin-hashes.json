@@ -1,0 +1,22 @@
+[
+  {
+    "name": "libNbtAndroidAuto.so",
+    "sha256": "bb1e08967044de0e5ff4a3b78d930331fc15b8c1d45bb329803cf72102339daf"
+  },
+  {
+    "name": "NbtAndroidAuto.xml",
+    "sha256": "9166e551a7b48af70e816e28623a207c97f2d1252ac99ecefdaed8964bb791fa"
+  },
+  {
+    "name": "NbtAndroidAuto_ALL_Texts.zip",
+    "sha256": "7b978719808f42bc55eec89495342eb97e9d224b033928ca6ce3d531ec1ef256"
+  },
+  {
+    "name": "NbtAndroidAuto_ALL_Images.zip",
+    "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
+  },
+  {
+    "name": "NbtAndroidAuto.manifest",
+    "sha256": "6b5932b8eaf1786bf0de7e60d5e132584a666e78d202ed13b87d9decf06a1263"
+  }
+]
